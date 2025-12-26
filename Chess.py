@@ -4,6 +4,8 @@ import time
 from HumanPlayer import HumanPlayer
 from BotPlayer import BotPlayer
 from GUI import ChessGUI
+from BoardEvaluator import BoardEvaluator
+from BoardSerializer import BoardSerializer
 
 def main():
     
@@ -25,11 +27,14 @@ def main():
         current_player_is_human = (
             (board.turn == chess.WHITE) 
         )
+
+        
         
         if current_player_is_human:
             move_made = gui.handle_events(human)
             if move_made is not None:
                 if move_made in board.legal_moves:
+
                     board.push(move_made)
                     bot.board = board  
                     gui.update(board, move_made)
@@ -41,19 +46,18 @@ def main():
         else:
             gui.draw()
             
-            print("Bot is thinking...")
             start_time = time.time()
             
             bot_move = bot.get_move()
             
             thinking_time = time.time() - start_time
             print(f"Bot thought for {thinking_time:.1f} seconds")
-            
+            BoardEvaluator().evaluate(board= board,print_debug=True)
+            print(move_made)
+
             if bot_move and bot_move in board.legal_moves:
                 board.push(bot_move)
                 gui.update(board, bot_move)
-                print(f"Bot move: {bot_move.uci()}")
-                
                 if board.is_game_over():
                     break
             else:
@@ -76,11 +80,7 @@ def main():
         result = "Draw by fivefold repetition."
     else:
         result = "Game ended."
-    
-    print(f"\n{result}")
-    print(f"Final position: {board.fen()}")
-    
-    print("\nPress any key to exit...")
+
     waiting = True
     while waiting and gui.is_running():
         gui.draw()
@@ -90,6 +90,16 @@ def main():
     
     gui.quit()
 
+
+def serializor():
+    human = HumanPlayer(chess.WHITE)
+    bot = BotPlayer(chess.BLACK)
+
+    board = chess.Board()
+
+    print (BoardSerializer().serialize(board))
+
+
 if __name__ == "__main__":
     import pygame 
-    main()
+    serializor()
